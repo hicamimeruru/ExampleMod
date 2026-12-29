@@ -1,20 +1,33 @@
 package com.example.examplemod.client;
 
 import com.example.examplemod.ExampleMod;
+import com.example.examplemod.client.data.ExampleModelProvider;
+import com.example.examplemod.client.data.ExampleLanguageProviders;
 import com.example.examplemod.client.data.ExampleSpriteSourceProvider;
-import com.example.examplemod.client.data.ExampleItemModelProvider;
 import com.example.examplemod.client.renderer.item.MultipartItemModel;
 import com.example.examplemod.client.renderer.item.PartItemModel;
+import com.example.examplemod.client.renderer.item.PickaxeItemModel;
+import com.example.examplemod.components.ExampleDataComponents;
+import com.example.examplemod.item.part.PartInstance;
+import com.example.examplemod.item.part.PartMaterial;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RegisterItemModelsEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 @Mod(value = ExampleMod.MOD_ID, dist = Dist.CLIENT)
@@ -22,11 +35,13 @@ public class ClientExampleMod {
     public ClientExampleMod(IEventBus bus, ModContainer container) {
         bus.addListener(ClientExampleMod::registerItemModelTypes);
         bus.addListener(ClientExampleMod::registerDataProviders);
+        NeoForge.EVENT_BUS.addListener(ClientExampleMod::addToTooltip);
     }
 
     private static void registerItemModelTypes(RegisterItemModelsEvent event) {
         event.register(ExampleMod.id("part"), PartItemModel.Unbaked.MAP_CODEC);
         event.register(ExampleMod.id("multipart"), MultipartItemModel.Unbaked.MAP_CODEC);
+        event.register(ExampleMod.id("pickaxe"), PickaxeItemModel.Unbaked.MAP_CODEC);
     }
 
     private static void registerDataProviders(GatherDataEvent.Client event) {
@@ -35,7 +50,20 @@ public class ClientExampleMod {
         CompletableFuture<HolderLookup.Provider> lookup = event.getLookupProvider();
 
         event.addProvider(new ExampleSpriteSourceProvider(output, lookup));
-        event.addProvider(new ExampleItemModelProvider(output));
+        event.addProvider(new ExampleModelProvider(output));
+        event.addProvider(new ExampleLanguageProviders.ZnCn(output));
+    }
+
+    private static void addToTooltip(ItemTooltipEvent event) {
+        Item.TooltipContext context = event.getContext();
+        ItemStack item = event.getItemStack();
+        TooltipFlag flags = event.getFlags();
+        List<Component> toolTip = event.getToolTip();
+
+        Holder<PartMaterial> part = item.get(ExampleDataComponents.PART_MATERIAL);
+        if (part != null) {
+            PartInstance.addToTooltip(part, context, toolTip::add, flags, item);
+        }
     }
 
 }

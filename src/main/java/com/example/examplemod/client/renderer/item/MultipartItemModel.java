@@ -6,6 +6,7 @@ import com.example.examplemod.item.part.PartInstance;
 import com.example.examplemod.item.part.PartMaterial;
 import com.example.examplemod.item.part.PartType;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import net.minecraft.client.renderer.item.*;
@@ -29,18 +30,27 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+@Deprecated
 public class MultipartItemModel implements ItemModel {
     private static final ModelDebugName DEBUG_NAME = () -> "MultiPartItemModel";
-    private static final WeakHashMap<PartInstance, ItemModel> PART_MODEL_CACHE = new WeakHashMap<>();
-    private static final WeakHashMap<ItemParts, ItemModel> ITEM_MODEL_CACHE = new WeakHashMap<>();
+    private final WeakHashMap<PartInstance, ItemModel> partModelCache = new WeakHashMap<>();
+    private final WeakHashMap<ItemParts, ItemModel> itemModelCache = new WeakHashMap<>();
     private final BakingContext bakingContext;
     private final Matrix4fc transformation;
     private final ItemTransforms itemTransforms;
 
-    public MultipartItemModel(BakingContext bakingContext, Matrix4fc transformation) {
+    public MultipartItemModel(BakingContext bakingContext, Matrix4fc transformation, Identifier model) {
         this.bakingContext = bakingContext;
         this.transformation = transformation;
-        this.itemTransforms = bakingContext.blockModelBaker().getModel(Identifier.withDefaultNamespace("item/handheld")).getTopTransforms();
+        this.itemTransforms = bakingContext.blockModelBaker().getModel(model).getTopTransforms();
+    }
+
+    public static MultipartItemModel.Unbaked flatItem() {
+        return new Unbaked(Identifier.withDefaultNamespace("item/generated"));
+    }
+
+    public static MultipartItemModel.Unbaked flatHandheldItem() {
+        return new Unbaked(Identifier.withDefaultNamespace("item/handheld"));
     }
 
     @Override
@@ -55,14 +65,14 @@ public class MultipartItemModel implements ItemModel {
     ) {
         ItemParts parts = item.get(ExampleDataComponents.PARTS);
         if (parts != null) {
-            ITEM_MODEL_CACHE.computeIfAbsent(parts, this::createItemModel).update(output, item, resolver, displayContext, level, owner, seed);
+            itemModelCache.computeIfAbsent(parts, this::createItemModel).update(output, item, resolver, displayContext, level, owner, seed);
         }
     }
 
     private ItemModel createItemModel(ItemParts parts) {
         List<ItemModel> models = new ArrayList<>(parts.size());
         for (Map.Entry<Holder<PartType>, Holder<PartMaterial>> entry : parts.entrySet()) {
-            ItemModel model = PART_MODEL_CACHE.computeIfAbsent(new PartInstance(entry.getKey(), entry.getValue()), this::createPartModel);
+            ItemModel model = partModelCache.computeIfAbsent(new PartInstance(entry.getKey(), entry.getValue()), this::createPartModel);
             models.add(model);
         }
         return new CompositeModel(models);
@@ -78,9 +88,10 @@ public class MultipartItemModel implements ItemModel {
         return new CuboidItemModelWrapper(List.of(), overlayQuads, overlayRenderProps, this.transformation);
     }
 
-    public record Unbaked() implements ItemModel.Unbaked {
-        public static final Unbaked INSTANCE = new Unbaked();
-        public static final MapCodec<Unbaked> MAP_CODEC = MapCodec.unit(Unbaked.INSTANCE);
+    public record Unbaked(Identifier model) implements ItemModel.Unbaked {
+        public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Identifier.CODEC.fieldOf("model").forGetter(Unbaked::model)
+        ).apply(instance, Unbaked::new));
 
         @Override
         public MapCodec<? extends ItemModel.Unbaked> type() {
@@ -89,7 +100,7 @@ public class MultipartItemModel implements ItemModel {
 
         @Override
         public ItemModel bake(BakingContext context, Matrix4fc transformation) {
-            return new MultipartItemModel(context, transformation);
+            return new MultipartItemModel(context, transformation, this.model);
         }
 
         @Override

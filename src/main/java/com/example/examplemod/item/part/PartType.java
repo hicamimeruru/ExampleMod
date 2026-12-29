@@ -25,11 +25,11 @@ public record PartType(
 
     public Identifier itemAssetId(Holder<PartMaterial> material) {
         String suffix = material.value().suffix();
-        return this.assetId.withPath(path -> "part/item_textures/" + path + "_" + suffix);
+        return this.assetId.withPath(path -> "parts/item_textures/" + path + "_" + suffix);
     }
 
     public Identifier partAssetId(Holder<PartMaterial> material) {
         String suffix = material.value().suffix();
-        return this.assetId.withPath(path -> "part/part_textures/" + path + "_" + suffix);
+        return this.assetId.withPath(path -> "parts/part_textures/" + path + "_" + suffix);
     }
 }

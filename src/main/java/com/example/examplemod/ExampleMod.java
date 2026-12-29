@@ -1,5 +1,6 @@
 package com.example.examplemod;
 
+import com.example.examplemod.client.renderer.item.PartAssetSourceTypes;
 import com.example.examplemod.components.ExampleDataComponents;
 import com.example.examplemod.data.ExampleDataPackRegistries;
 import com.example.examplemod.item.ExampleItems;
@@ -13,6 +14,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 import org.slf4j.Logger;
 
@@ -22,6 +24,7 @@ public class ExampleMod {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public ExampleMod(IEventBus bus, ModContainer container) {
+        PartAssetSourceTypes.boostrap();
         ExampleDataComponents.register(bus);
         ExampleItems.register(bus);
         bus.addListener(ExampleMod::registerDataPackRegistries);
