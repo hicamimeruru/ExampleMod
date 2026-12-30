@@ -8,29 +8,29 @@ import net.minecraft.resources.ResourceKey;
 
 import java.util.Map;
 
-public interface PartAssetSource {
+public interface PartAssetProvider {
 
-    static PartAssetSource direct(Identifier assetId) {
+    static PartAssetProvider direct(Identifier assetId) {
         return new PartAssetSourceTypes.Direct(assetId);
     }
 
-    static PartAssetSource lookup(Identifier base, Map<ResourceKey<PartMaterial>, Identifier> overrides) {
+    static PartAssetProvider lookup(Identifier base, Map<ResourceKey<PartMaterial>, Identifier> overrides) {
         return new PartAssetSourceTypes.Lookup(base, overrides);
     }
 
     Identifier assetId(ResourceKey<PartMaterial> material);
 
-    MapCodec<? extends PartAssetSource> codec();
+    MapCodec<? extends PartAssetProvider> codec();
 
-    default Identifier partAssetId(Holder<PartMaterial> material) {
+    default Identifier partTextureLocation(Holder<PartMaterial> material) {
         String suffix = material.value().suffix();
         Identifier assetId = this.assetId(material.unwrapKey().orElseThrow());
-        return assetId.withPath(path -> "parts/part_textures/" + path + "_" + suffix);
+        return assetId.withPath(path -> "part/part_textures/" + path + "_" + suffix);
     }
 
-    default Identifier itemAssetId(Holder<PartMaterial> material) {
+    default Identifier itemTextureLocation(Holder<PartMaterial> material) {
         String suffix = material.value().suffix();
         Identifier assetId = this.assetId(material.unwrapKey().orElseThrow());
-        return assetId.withPath(path -> "parts/item_textures/" + path + "_" + suffix);
+        return assetId.withPath(path -> "part/item_textures/" + path + "_" + suffix);
     }
 }

@@ -19,16 +19,16 @@ public class ExampleSpriteSourceProvider extends SpriteSourceProvider {
         this.atlas(AtlasIds.ITEMS)
                 .addSource(
                         new DirectoryPalettedPermutations(
-                                "parts/item_textures",
-                                ExampleMod.id("parts/color_palettes/part_palette"),
-                                "parts/color_palettes"
+                                "part/item_textures",
+                                ExampleMod.id("part/color_palettes/part_palette"),
+                                "part/color_palettes"
                         )
                 )
                 .addSource(
                         new DirectoryPalettedPermutations(
-                                "parts/part_textures",
-                                ExampleMod.id("parts/color_palettes/part_palette"),
-                                "parts/color_palettes"
+                                "part/part_textures",
+                                ExampleMod.id("part/color_palettes/part_palette"),
+                                "part/color_palettes"
                         )
                 );
     }

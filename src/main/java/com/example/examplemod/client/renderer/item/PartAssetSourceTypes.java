@@ -15,9 +15,9 @@ import java.util.Map;
 import java.util.function.Function;
 
 public final class PartAssetSourceTypes {
-    private static final ExtraCodecs.LateBoundIdMapper<Identifier, MapCodec<? extends PartAssetSource>> ID_MAPPER = new ExtraCodecs.LateBoundIdMapper<>();
-    public static final Codec<PartAssetSource> CODEC = Codec.<Direct, PartAssetSource>either(Direct.INLINE_CODEC, ID_MAPPER.codec(Identifier.CODEC)
-            .dispatch(PartAssetSource::codec, Function.identity()))
+    private static final ExtraCodecs.LateBoundIdMapper<Identifier, MapCodec<? extends PartAssetProvider>> ID_MAPPER = new ExtraCodecs.LateBoundIdMapper<>();
+    public static final Codec<PartAssetProvider> CODEC = Codec.<Direct, PartAssetProvider>either(Direct.INLINE_CODEC, ID_MAPPER.codec(Identifier.CODEC)
+            .dispatch(PartAssetProvider::codec, Function.identity()))
             .xmap(Either::unwrap, PartAssetSourceTypes::wrap);
 
     private PartAssetSourceTypes() {
@@ -28,11 +28,11 @@ public final class PartAssetSourceTypes {
         ID_MAPPER.put(ExampleMod.id("lookup"), Lookup.MAP_CODEC);
     }
 
-    private static Either<Direct, PartAssetSource> wrap(PartAssetSource source) {
+    private static Either<Direct, PartAssetProvider> wrap(PartAssetProvider source) {
         return source instanceof Direct ? Either.left((Direct) source) : Either.right(source);
     }
 
-    public record Direct(Identifier assetId) implements PartAssetSource {
+    public record Direct(Identifier assetId) implements PartAssetProvider {
         public static final Codec<Direct> INLINE_CODEC = Identifier.CODEC.xmap(Direct::new, Direct::assetId);
         public static final MapCodec<Direct> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Identifier.CODEC.fieldOf("asset_id").forGetter(Direct::assetId)
@@ -44,7 +44,7 @@ public final class PartAssetSourceTypes {
         }
 
         @Override
-        public MapCodec<? extends PartAssetSource> codec() {
+        public MapCodec<? extends PartAssetProvider> codec() {
             return MAP_CODEC;
         }
     }
@@ -52,7 +52,7 @@ public final class PartAssetSourceTypes {
     public record Lookup(
             Identifier base,
             Map<ResourceKey<PartMaterial>, Identifier> overrides
-    ) implements PartAssetSource {
+    ) implements PartAssetProvider {
         public static final MapCodec<Lookup> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Identifier.CODEC.fieldOf("base").forGetter(Lookup::base),
                 Codec.unboundedMap(ResourceKey.codec(ExampleRegistries.PART_MATERIAL), Identifier.CODEC).optionalFieldOf("overrides", Map.of()).forGetter(Lookup::overrides)
@@ -64,7 +64,7 @@ public final class PartAssetSourceTypes {
         }
 
         @Override
-        public MapCodec<? extends PartAssetSource> codec() {
+        public MapCodec<? extends PartAssetProvider> codec() {
             return MAP_CODEC;
         }
     }

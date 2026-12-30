@@ -26,14 +26,14 @@ import java.util.Objects;
 
 public class PickaxeItemModel implements ItemModel {
     private static final ModelDebugName DEBUG_NAME = () -> "PickaxeItemModel";
-    private final HashMap<ModelKey, ItemModel> cache = new HashMap<>();
+    private final HashMap<CacheKey, ItemModel> cache = new HashMap<>();
     private final BakingContext context;
     private final Matrix4fc transformation;
     private final ItemTransforms itemTransforms;
-    private final PartAssetSource pickaxeHeadAsset;
-    private final PartAssetSource handleAsset;
+    private final PartAssetProvider pickaxeHeadAsset;
+    private final PartAssetProvider handleAsset;
 
-    public PickaxeItemModel(BakingContext context, Matrix4fc transformation, PartAssetSource pickaxeHeadAsset, PartAssetSource handleAsset) {
+    public PickaxeItemModel(BakingContext context, Matrix4fc transformation, PartAssetProvider pickaxeHeadAsset, PartAssetProvider handleAsset) {
         this.context = context;
         this.transformation = transformation;
         this.itemTransforms = context.blockModelBaker().getModel(Identifier.withDefaultNamespace("item/handheld")).getTopTransforms();
@@ -41,7 +41,7 @@ public class PickaxeItemModel implements ItemModel {
         this.handleAsset = handleAsset;
     }
 
-    public static PickaxeItemModel.Unbaked of(PartAssetSource pickaxeHeadAsset, PartAssetSource handleAsset) {
+    public static PickaxeItemModel.Unbaked of(PartAssetProvider pickaxeHeadAsset, PartAssetProvider handleAsset) {
         return new Unbaked(pickaxeHeadAsset, handleAsset);
     }
 
@@ -58,23 +58,23 @@ public class PickaxeItemModel implements ItemModel {
         if (item.has(ExampleDataComponents.PICKAXE_HEAD) && item.has(ExampleDataComponents.HANDLE)) {
             Holder<PartMaterial> head = Objects.requireNonNull(item.get(ExampleDataComponents.PICKAXE_HEAD));
             Holder<PartMaterial> handle = Objects.requireNonNull(item.get(ExampleDataComponents.HANDLE));
-            ModelKey key = new ModelKey(head, handle);
+            CacheKey key = new CacheKey(head, handle);
             this.cache.computeIfAbsent(key, this::createItemModel).update(output, item, resolver, displayContext, level, owner, seed);
         }
     }
 
-    private ItemModel createItemModel(ModelKey key) {
+    private ItemModel createItemModel(CacheKey key) {
         List<ItemModel> models = new ArrayList<>(2);
         models.add(ExampleItemModelUtil.createModel(
                 this.context,
-                this.handleAsset.partAssetId(key.handle),
+                this.handleAsset.partTextureLocation(key.handle),
                 this.transformation,
                 this.itemTransforms,
                 DEBUG_NAME
         ));
         models.add(ExampleItemModelUtil.createModel(
                 this.context,
-                this.pickaxeHeadAsset.partAssetId(key.pickaxeHead),
+                this.pickaxeHeadAsset.partTextureLocation(key.pickaxeHead),
                 this.transformation,
                 this.itemTransforms,
                 DEBUG_NAME
@@ -82,11 +82,11 @@ public class PickaxeItemModel implements ItemModel {
         return new CompositeModel(models);
     }
 
-    private record ModelKey(Holder<PartMaterial> pickaxeHead, Holder<PartMaterial> handle) {
+    private record CacheKey(Holder<PartMaterial> pickaxeHead, Holder<PartMaterial> handle) {
 
     }
 
-    public record Unbaked(PartAssetSource pickaxeHeadAsset, PartAssetSource handleAsset) implements ItemModel.Unbaked {
+    public record Unbaked(PartAssetProvider pickaxeHeadAsset, PartAssetProvider handleAsset) implements ItemModel.Unbaked {
         public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 PartAssetSourceTypes.CODEC.fieldOf("pickaxe_head").forGetter(Unbaked::pickaxeHeadAsset),
                 PartAssetSourceTypes.CODEC.fieldOf("handle").forGetter(Unbaked::handleAsset)

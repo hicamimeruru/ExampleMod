@@ -32,20 +32,20 @@ public class PartItemModel implements ItemModel {
     private final BakingContext bakingContext;
     private final Matrix4fc transformation;
     private final ItemTransforms itemTransforms;
-    private final PartAssetSource asset;
+    private final PartAssetProvider asset;
 
-    public PartItemModel(BakingContext bakingContext, Matrix4fc transformation, Identifier parent, PartAssetSource asset) {
+    public PartItemModel(BakingContext bakingContext, Matrix4fc transformation, Identifier parent, PartAssetProvider asset) {
         this.bakingContext = bakingContext;
         this.transformation = transformation;
         this.itemTransforms = bakingContext.blockModelBaker().getModel(parent).getTopTransforms();
         this.asset = asset;
     }
 
-    public static PartItemModel.Unbaked flatItem(PartAssetSource asset) {
+    public static PartItemModel.Unbaked flatItem(PartAssetProvider asset) {
         return new Unbaked(Identifier.withDefaultNamespace("item/generated"), asset);
     }
 
-    public static PartItemModel.Unbaked flatHandheldItem(PartAssetSource asset) {
+    public static PartItemModel.Unbaked flatHandheldItem(PartAssetProvider asset) {
         return new Unbaked(Identifier.withDefaultNamespace("item/handheld"), asset);
     }
 
@@ -60,15 +60,15 @@ public class PartItemModel implements ItemModel {
             int seed
     ) {
 
-        if (item.has(ExampleDataComponents.PART_MATERIAL)) {
-            Holder<PartMaterial> material = Objects.requireNonNull(item.get(ExampleDataComponents.PART_MATERIAL));
+        if (item.has(ExampleDataComponents.PROVIDERS_PART_MATERIAL)) {
+            Holder<PartMaterial> material = Objects.requireNonNull(item.get(ExampleDataComponents.PROVIDERS_PART_MATERIAL));
             cache.computeIfAbsent(material, this::createItemModel).update(output, item, resolver, displayContext, level, owner, seed);
         }
 
     }
 
     private ItemModel createItemModel(Holder<PartMaterial> material) {
-        Identifier id = this.asset.itemAssetId(material);
+        Identifier id = this.asset.itemTextureLocation(material);
         ModelBaker baker = this.bakingContext.blockModelBaker();
         MaterialBaker materials = baker.materials();
         Material.Baked overlayMat = materials.get(new Material(id), DEBUG_NAME);
@@ -78,7 +78,7 @@ public class PartItemModel implements ItemModel {
         return new CuboidItemModelWrapper(List.of(), overlayQuads, overlayRenderProps, this.transformation);
     }
 
-    public record Unbaked(Identifier parent, PartAssetSource asset) implements ItemModel.Unbaked {
+    public record Unbaked(Identifier parent, PartAssetProvider asset) implements ItemModel.Unbaked {
         public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Identifier.CODEC.fieldOf("parent").forGetter(Unbaked::parent),
                 PartAssetSourceTypes.CODEC.fieldOf("asset").forGetter(Unbaked::asset)
