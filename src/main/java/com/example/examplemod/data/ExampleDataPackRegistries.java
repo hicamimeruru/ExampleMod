@@ -6,7 +6,7 @@ import net.minecraft.core.RegistrySetBuilder;
 
 public final class ExampleDataPackRegistries {
     public static final RegistrySetBuilder BUILDER = new RegistrySetBuilder()
-            .add(ExampleRegistries.PART_MATERIAL, PartMaterials::boostrap);
+            .add(ExampleRegistries.Keys.PART_MATERIAL, PartMaterials::boostrap);
 
     private ExampleDataPackRegistries() {
     }

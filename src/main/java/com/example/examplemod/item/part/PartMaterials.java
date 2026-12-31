@@ -20,6 +20,6 @@ public final class PartMaterials {
     }
 
     private static ResourceKey<PartMaterial> key(String name) {
-        return ResourceKey.create(ExampleRegistries.PART_MATERIAL, ExampleMod.id(name));
+        return ResourceKey.create(ExampleRegistries.Keys.PART_MATERIAL, ExampleMod.id(name));
     }
 }

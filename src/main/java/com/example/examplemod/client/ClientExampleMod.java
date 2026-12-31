@@ -7,7 +7,7 @@ import com.example.examplemod.client.data.ExampleSpriteSourceProvider;
 import com.example.examplemod.client.gui.screens.AssemblyTableScreen;
 import com.example.examplemod.client.renderer.item.PartItemModel;
 import com.example.examplemod.client.renderer.item.PickaxeItemModel;
-import com.example.examplemod.components.ExampleDataComponents;
+import com.example.examplemod.components.ExampleDataComponentTypes;
 import com.example.examplemod.inventory.ExampleMenuTypes;
 import com.example.examplemod.item.part.ExampleItemTooltipProviders;
 import com.example.examplemod.item.part.PartMaterial;
@@ -78,8 +78,8 @@ public class ClientExampleMod {
         TooltipFlag flags = event.getFlags();
         List<Component> toolTip = event.getToolTip();
 
-        if (item.has(ExampleDataComponents.PROVIDERS_PART_MATERIAL)) {
-            Holder<PartMaterial> material = Objects.requireNonNull(item.get(ExampleDataComponents.PROVIDERS_PART_MATERIAL));
+        if (item.has(ExampleDataComponentTypes.PROVIDERS_PART_MATERIAL)) {
+            Holder<PartMaterial> material = Objects.requireNonNull(item.get(ExampleDataComponentTypes.PROVIDERS_PART_MATERIAL));
             ExampleItemTooltipProviders.providersPartMaterial(material, context, toolTip::add, flags, item);
         }
     }

@@ -19,6 +19,6 @@ public record PartMaterial(
             ComponentSerialization.CODEC.fieldOf("description").forGetter(PartMaterial::description),
             Codec.STRING.fieldOf("suffix").forGetter(PartMaterial::suffix)
     ).apply(instance, PartMaterial::new));
-    public static final Codec<Holder<PartMaterial>> REFERENCE_CODEC = RegistryFixedCodec.create(ExampleRegistries.PART_MATERIAL);
-    public static final StreamCodec<RegistryFriendlyByteBuf, Holder<PartMaterial>> STREAM_CODEC = ByteBufCodecs.holderRegistry(ExampleRegistries.PART_MATERIAL);
+    public static final Codec<Holder<PartMaterial>> REFERENCE_CODEC = RegistryFixedCodec.create(ExampleRegistries.Keys.PART_MATERIAL);
+    public static final StreamCodec<RegistryFriendlyByteBuf, Holder<PartMaterial>> STREAM_CODEC = ByteBufCodecs.holderRegistry(ExampleRegistries.Keys.PART_MATERIAL);
 }

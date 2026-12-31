@@ -1,6 +1,6 @@
 package com.example.examplemod.item.crafting;
 
-import com.example.examplemod.components.ExampleDataComponents;
+import com.example.examplemod.components.ExampleDataComponentTypes;
 import com.example.examplemod.item.part.PartMaterial;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
@@ -34,7 +34,7 @@ public record AssemblyRecipe(
     ).apply(instance, AssemblyRecipe::new)).validate(recipe -> {
         List<Holder<Item>> items = new ArrayList<>();
         for (Holder<Item> item : recipe.input) {
-            if (!item.value().components().has(ExampleDataComponents.PROVIDERS_PART_MATERIAL) || !item.value().components().has(ExampleDataComponents.PROVIDERS_PART_TYPE)) {
+            if (!item.value().components().has(ExampleDataComponentTypes.PROVIDERS_PART_MATERIAL) || !item.value().components().has(ExampleDataComponentTypes.PROVIDERS_PART_TYPE)) {
                 items.add(item);
             }
         }
@@ -70,8 +70,8 @@ public record AssemblyRecipe(
     public @NonNull ItemStack assemble(@NonNull AssemblyInput input) {
         ItemStack resultItem = new ItemStack(this.result);
         for (ItemStack inputItem : input.items()) {
-            DataComponentType<Holder<PartMaterial>> part = Objects.requireNonNull(inputItem.get(ExampleDataComponents.PROVIDERS_PART_TYPE));
-            Holder<PartMaterial> material = Objects.requireNonNull(inputItem.get(ExampleDataComponents.PROVIDERS_PART_MATERIAL));
+            DataComponentType<Holder<PartMaterial>> part = Objects.requireNonNull(inputItem.get(ExampleDataComponentTypes.PROVIDERS_PART_TYPE));
+            Holder<PartMaterial> material = Objects.requireNonNull(inputItem.get(ExampleDataComponentTypes.PROVIDERS_PART_MATERIAL));
             resultItem.set(part, material);
         }
 

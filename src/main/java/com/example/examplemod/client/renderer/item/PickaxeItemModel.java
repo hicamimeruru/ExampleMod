@@ -1,6 +1,6 @@
 package com.example.examplemod.client.renderer.item;
 
-import com.example.examplemod.components.ExampleDataComponents;
+import com.example.examplemod.components.ExampleDataComponentTypes;
 import com.example.examplemod.item.part.PartMaterial;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -55,9 +55,9 @@ public class PickaxeItemModel implements ItemModel {
             @Nullable ItemOwner owner,
             int seed
     ) {
-        if (item.has(ExampleDataComponents.PICKAXE_HEAD) && item.has(ExampleDataComponents.HANDLE)) {
-            Holder<PartMaterial> head = Objects.requireNonNull(item.get(ExampleDataComponents.PICKAXE_HEAD));
-            Holder<PartMaterial> handle = Objects.requireNonNull(item.get(ExampleDataComponents.HANDLE));
+        if (item.has(ExampleDataComponentTypes.PICKAXE_HEAD) && item.has(ExampleDataComponentTypes.HANDLE)) {
+            Holder<PartMaterial> head = Objects.requireNonNull(item.get(ExampleDataComponentTypes.PICKAXE_HEAD));
+            Holder<PartMaterial> handle = Objects.requireNonNull(item.get(ExampleDataComponentTypes.HANDLE));
             CacheKey key = new CacheKey(head, handle);
             this.cache.computeIfAbsent(key, this::createItemModel).update(output, item, resolver, displayContext, level, owner, seed);
         }

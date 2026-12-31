@@ -1,6 +1,6 @@
 package com.example.examplemod.client.renderer.item;
 
-import com.example.examplemod.components.ExampleDataComponents;
+import com.example.examplemod.components.ExampleDataComponentTypes;
 import com.example.examplemod.item.part.PartMaterial;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -59,9 +59,9 @@ public class PartItemModel implements ItemModel {
             @Nullable ItemOwner owner,
             int seed
     ) {
-
-        if (item.has(ExampleDataComponents.PROVIDERS_PART_MATERIAL)) {
-            Holder<PartMaterial> material = Objects.requireNonNull(item.get(ExampleDataComponents.PROVIDERS_PART_MATERIAL));
+        // 硬编码的组件
+        if (item.has(ExampleDataComponentTypes.PROVIDERS_PART_MATERIAL)) {
+            Holder<PartMaterial> material = Objects.requireNonNull(item.get(ExampleDataComponentTypes.PROVIDERS_PART_MATERIAL));
             cache.computeIfAbsent(material, this::createItemModel).update(output, item, resolver, displayContext, level, owner, seed);
         }
 

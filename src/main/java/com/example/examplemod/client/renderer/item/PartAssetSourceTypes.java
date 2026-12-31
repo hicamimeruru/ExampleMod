@@ -32,7 +32,9 @@ public final class PartAssetSourceTypes {
         return source instanceof Direct ? Either.left((Direct) source) : Either.right(source);
     }
 
-    public record Direct(Identifier assetId) implements PartAssetProvider {
+    public record Direct(
+            Identifier assetId
+    ) implements PartAssetProvider {
         public static final Codec<Direct> INLINE_CODEC = Identifier.CODEC.xmap(Direct::new, Direct::assetId);
         public static final MapCodec<Direct> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Identifier.CODEC.fieldOf("asset_id").forGetter(Direct::assetId)
@@ -55,7 +57,7 @@ public final class PartAssetSourceTypes {
     ) implements PartAssetProvider {
         public static final MapCodec<Lookup> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Identifier.CODEC.fieldOf("base").forGetter(Lookup::base),
-                Codec.unboundedMap(ResourceKey.codec(ExampleRegistries.PART_MATERIAL), Identifier.CODEC).optionalFieldOf("overrides", Map.of()).forGetter(Lookup::overrides)
+                Codec.unboundedMap(ResourceKey.codec(ExampleRegistries.Keys.PART_MATERIAL), Identifier.CODEC).optionalFieldOf("overrides", Map.of()).forGetter(Lookup::overrides)
         ).apply(instance, Lookup::new));
 
         @Override
