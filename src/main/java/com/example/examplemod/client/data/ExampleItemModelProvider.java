@@ -1,15 +1,17 @@
 package com.example.examplemod.client.data;
 
 import com.example.examplemod.ExampleMod;
+import com.example.examplemod.client.renderer.item.AssembledItemModel;
 import com.example.examplemod.client.renderer.item.PartAssetProvider;
 import com.example.examplemod.client.renderer.item.PartItemModel;
-import com.example.examplemod.client.renderer.item.PickaxeItemModel;
+import com.example.examplemod.components.ExampleDataComponentTypes;
 import com.example.examplemod.item.ExampleItems;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ItemModelOutput;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.world.item.Item;
 
+import java.util.Map;
 import java.util.function.Supplier;
 
 public class ExampleItemModelProvider {
@@ -36,9 +38,13 @@ public class ExampleItemModelProvider {
         );
         this.generateItemModel(
                 ExampleItems.PICKAXE,
-                PickaxeItemModel.of(
-                        PartAssetProvider.direct(ExampleMod.id("pickaxe_head")),
-                        PartAssetProvider.direct(ExampleMod.id("handle"))
+                AssembledItemModel.flatHandheldItem(
+                        Map.of(
+                                ExampleDataComponentTypes.PICKAXE_HEAD.get(),
+                                PartAssetProvider.direct(ExampleMod.id("pickaxe_head")),
+                                ExampleDataComponentTypes.HANDLE.get(),
+                                PartAssetProvider.direct(ExampleMod.id("handle"))
+                        )
                 )
         );
     }

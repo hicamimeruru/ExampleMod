@@ -1,6 +1,7 @@
 package com.example.examplemod.registries;
 
 import com.example.examplemod.components.ExampleDataComponentTypes;
+import com.example.examplemod.event.ExampleEventHooks;
 import com.example.examplemod.item.part.PartMaterial;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
@@ -18,6 +19,7 @@ import net.neoforged.neoforge.registries.callback.AddCallback;
 import net.neoforged.neoforge.registries.callback.ClearCallback;
 import org.jspecify.annotations.NonNull;
 
+import java.util.HashSet;
 import java.util.Set;
 
 public final class ExampleRegistryCallbacks {
@@ -25,16 +27,21 @@ public final class ExampleRegistryCallbacks {
     private ExampleRegistryCallbacks() {
     }
 
+    /**
+     * Registry<DataComponentType<Holder<PartMaterial>>> registry -> CODEC
+     */
+
     public enum DataComponentTypeCallBacks implements AddCallback<DataComponentType<?>>, ClearCallback<DataComponentType<?>> {
         INSTANCE;
         // 以备扩展之需
-        private static final Set<ResourceKey<DataComponentType<?>>> EXCLUDES = Set.of(ExampleDataComponentTypes.Keys.PROVIDERS_PART_MATERIAL);
-        private static final BiMap<Identifier, DataComponentType<Holder<PartMaterial>>> COMPONENTS = HashBiMap.create();
+        private static final Set<ResourceKey<DataComponentType<?>>> EXCLUDES = new HashSet<>();
+        private static final BiMap<Identifier, DataComponentType<Holder<PartMaterial>>> PART_COMPONENTS = HashBiMap.create();
         public static final Codec<DataComponentType<Holder<PartMaterial>>> CODEC = Codec.lazyInitialized(() -> {
-            BiMap<DataComponentType<Holder<PartMaterial>>, Identifier> valueToId = COMPONENTS.inverse();
-            return ExtraCodecs.idResolverCodec(Identifier.CODEC, COMPONENTS::get, valueToId::get);
+            BiMap<DataComponentType<Holder<PartMaterial>>, Identifier> valueToId = PART_COMPONENTS.inverse();
+            return ExtraCodecs.idResolverCodec(Identifier.CODEC, PART_COMPONENTS::get, valueToId::get);
         });
         public static final StreamCodec<ByteBuf, DataComponentType<Holder<PartMaterial>>> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+        private static boolean initialized = false;
 
         @Override
         public void onAdd(
@@ -43,10 +50,16 @@ public final class ExampleRegistryCallbacks {
                 @NonNull ResourceKey<DataComponentType<?>> key,
                 @NonNull DataComponentType<?> value
         ) {
+            if (!initialized) {
+                EXCLUDES.add(ExampleDataComponentTypes.Keys.PROVIDERS_PART_MATERIAL);
+                EXCLUDES.addAll(ExampleEventHooks.fireRegisterExcludedDataComponentType());
+                initialized = true;
+            }
+
             if (!EXCLUDES.contains(key) && value.codec() == PartMaterial.REFERENCE_CODEC && value.streamCodec() == PartMaterial.STREAM_CODEC) {
                 //noinspection unchecked
                 DataComponentType<Holder<PartMaterial>> component = (DataComponentType<Holder<PartMaterial>>) value;
-                COMPONENTS.put(key.identifier(), component);
+                PART_COMPONENTS.put(key.identifier(), component);
             }
         }
 
@@ -55,7 +68,11 @@ public final class ExampleRegistryCallbacks {
                 @NonNull Registry<DataComponentType<?>> registry,
                 boolean full
         ) {
-            if (full) COMPONENTS.clear();
+            if (full) {
+                EXCLUDES.clear();
+                PART_COMPONENTS.clear();
+                initialized = false;
+            }
         }
     }
 }

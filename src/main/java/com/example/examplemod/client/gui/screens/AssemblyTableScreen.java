@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import org.jspecify.annotations.NonNull;
 
 public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMenu> {
     private static final Identifier ASSEMBLY_TABLE_LOCATION = ExampleMod.id("textures/gui/container/assembly_table.png");
@@ -18,7 +19,7 @@ public class AssemblyTableScreen extends AbstractContainerScreen<AssemblyTableMe
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         super.extractBackground(graphics, mouseX, mouseY, a);
         int xo = this.leftPos;
         int yo = (this.height - this.imageHeight) / 2;

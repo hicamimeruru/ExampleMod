@@ -35,7 +35,7 @@ public class AssemblyTableBlockEntity extends BaseContainerBlockEntity {
     }
 
     @Override
-    protected @NonNull AbstractContainerMenu createMenu(int containerId, Inventory inventory) {
+    protected @NonNull AbstractContainerMenu createMenu(int containerId, @NonNull Inventory inventory) {
         return new AssemblyTableMenu(containerId, inventory);
     }
 

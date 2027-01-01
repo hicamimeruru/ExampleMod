@@ -5,6 +5,7 @@ import com.example.examplemod.client.data.ExampleLanguageProviders;
 import com.example.examplemod.client.data.ExampleModelProvider;
 import com.example.examplemod.client.data.ExampleSpriteSourceProvider;
 import com.example.examplemod.client.gui.screens.AssemblyTableScreen;
+import com.example.examplemod.client.renderer.item.AssembledItemModel;
 import com.example.examplemod.client.renderer.item.PartItemModel;
 import com.example.examplemod.client.renderer.item.PickaxeItemModel;
 import com.example.examplemod.components.ExampleDataComponentTypes;
@@ -54,6 +55,7 @@ public class ClientExampleMod {
     private static void registerItemModelTypes(RegisterItemModelsEvent event) {
         event.register(ExampleMod.id("part"), PartItemModel.Unbaked.MAP_CODEC);
         event.register(ExampleMod.id("pickaxe"), PickaxeItemModel.Unbaked.MAP_CODEC);
+        event.register(ExampleMod.id("assembled"), AssembledItemModel.Unbaked.MAP_CODEC);
     }
 
     private static void registerDataProviders(GatherDataEvent.Client event) {
